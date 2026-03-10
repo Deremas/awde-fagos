@@ -1,0 +1,16 @@
+
+> awde-fagos@0.1.0 dev
+> next dev --webpack
+
+  next-swc build: wasm build @next/swc-wasm-nodejs
+  next-swc build: wasm build @next/swc-wasm-nodejs
+▲ Next.js 16.1.1 (webpack)
+- Local:         http://localhost:3001
+- Network:       http://192.168.100.10:3001
+- Environments: .env
+
+✓ Starting...
+  Skipping creating a lockfile at C:\Users\Dere\Documents\my-code-area\awde-fagos\.next\dev\lock because we're using WASM bindings
+[32m✔[0m [33mConsole Ninja[0m extension is connected to [33mNext.js[0m, see [36mhttps://tinyurl.com/2vt8jxzw[0m
+✓ Ready in 10.3s
+○ Compiling / ...

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f7f2e8;
+  --paper-elevated: #fbf7f0;
+  --panel: #efe5d6;
+  --panel-strong: #e5d6c0;
+  --ink: #231d18;
+  --muted-ink: #706558;
+  --accent: #bb6541;
+  --accent-strong: #984b30;
+  --line: rgba(35, 29, 24, 0.11);
+}
+
+.dark {
+  --paper: #12100d;
+  --paper-elevated: #1a1612;
+  --panel: #1f1a15;
+  --panel-strong: #2a231c;
+  --ink: #f4ede1;
+  --muted-ink: #b7a893;
+  --accent: #d78258;
+  --accent-strong: #ef9a71;
+  --line: rgba(244, 237, 225, 0.11);
+}
+
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  background: var(--paper);
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(187, 101, 65, 0.13), transparent 32%),
+    radial-gradient(circle at bottom left, rgba(126, 140, 100, 0.12), transparent 28%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--paper) 97%, white 3%),
+      color-mix(in srgb, var(--paper) 90%, black 4%)
+    );
+  color: var(--ink);
+  font-family: var(--font-body), serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(187, 101, 65, 0.22);
+}
+
+.prose-awde {
+  display: grid;
+  gap: 1.1rem;
+  color: var(--ink);
+  line-height: 1.78;
+}
+
+.prose-awde h1,
+.prose-awde h2,
+.prose-awde h3,
+.prose-awde h4 {
+  font-family: var(--font-display), serif;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.prose-awde h2 {
+  font-size: clamp(1.55rem, 1.9vw, 2.2rem);
+}
+
+.prose-awde h3 {
+  font-size: clamp(1.18rem, 1.5vw, 1.65rem);
+}
+
+.prose-awde p,
+.prose-awde li,
+.prose-awde figcaption {
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+
+.prose-awde ul,
+.prose-awde ol {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.4rem;
+}
+
+.prose-awde blockquote {
+  border-left: 4px solid var(--accent);
+  padding-left: 1rem;
+  color: var(--muted-ink);
+  font-style: italic;
+}
+
+.prose-awde pre {
+  overflow-x: auto;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel-strong) 92%, black 3%);
+  padding: 1rem 1.1rem;
+  font-size: 0.92rem;
+}
+
+.prose-awde code {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.prose-awde figure {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.prose-awde img,
+.prose-awde iframe {
+  width: 100%;
+  border-radius: 1.35rem;
+  border: 1px solid var(--line);
+}
+
+.prose-awde figcaption {
+  font-size: 0.9rem;
+  color: var(--muted-ink);
+}

@@ -1,0 +1,592 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+//
+// ───────────────────────── ENUMS ─────────────────────────
+//
+
+enum Role {
+  USER
+  MEMBER
+  AUTHOR
+  EDITOR
+  ADMIN
+}
+
+enum Locale {
+  am
+  en
+}
+
+enum PostType {
+  ARTICLE
+  VIDEO
+  DOCUMENT
+}
+
+enum PostStatus {
+  DRAFT
+  IN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Visibility {
+  PUBLIC
+  MEMBERS_ONLY
+}
+
+enum AttachmentType {
+  PDF
+  IMAGE
+  OTHER
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+}
+
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+  DELETED
+}
+
+enum ReactionType {
+  LIKE
+  LOVE
+  INSIGHTFUL
+  DISAGREE
+}
+
+enum DraftRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RevisionKind {
+  DRAFT
+  REFINEMENT
+  EDIT_REQUEST
+  HOTFIX
+}
+
+enum RevisionReviewDecision {
+  COMMENTED
+  CHANGES_REQUESTED
+  APPROVED
+}
+
+enum EditRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum Permission {
+  VIEW_REVIEW_QUEUE_ALL
+  VIEW_ALL_POSTS_IN_ADMIN
+  MANAGE_USERS
+  MANAGE_CATEGORIES
+  MANAGE_TAGS
+  PUBLISH_POSTS
+}
+
+enum AuditAction {
+  USER_ROLE_CHANGED
+  USER_PERMISSION_CHANGED
+  USER_CAN_CREATE_DRAFT_CHANGED
+  USER_SHOW_ROLE_BADGE_CHANGED
+
+  POST_CREATED
+  POST_STATUS_CHANGED
+  POST_PUBLISHED
+  POST_SCHEDULED
+  POST_ARCHIVED
+
+  REVISION_CREATED
+  REVISION_REVIEWED
+  REVISION_APPROVED
+
+  EDIT_REQUEST_CREATED
+  EDIT_REQUEST_APPROVED
+  EDIT_REQUEST_REJECTED
+
+  COMMENT_MODERATED
+}
+
+//
+// ───────────────────────── AUTH ─────────────────────────
+//
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  bio           String    @default("")
+
+  role           Role    @default(USER)
+  canCreateDraft Boolean @default(false)
+  showRoleBadge  Boolean @default(false)
+
+  preferredLocale Locale  @default(am)
+  preferredTheme  String?
+  isMember        Boolean @default(false)
+
+  tokenVersion Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts    Account[]
+  sessions    Session[]
+  permissions UserPermission[]
+  membership  Membership?
+
+  postsAuthored Post[]
+  revisions     PostRevision[]
+
+  draftRequestsRequested DraftRequest[] @relation("DraftRequestsRequested")
+  draftRequestsReviewed  DraftRequest[] @relation("DraftRequestsReviewed")
+
+  editRequestsRequested PostEditRequest[] @relation("EditRequestsRequested")
+  editRequestsReviewed  PostEditRequest[] @relation("EditRequestsReviewed")
+
+  comments  Comment[]
+  reactions Reaction[]
+  reviews   RevisionReview[]
+  postViews PostView[]
+
+  auditLogs AuditLog[] @relation("AuditActor")
+
+  @@index([role])
+  @@index([canCreateDraft])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  providerId            String
+  accountId             String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([identifier, value])
+  @@index([identifier])
+}
+
+//
+// ───────────────────────── POSTS ─────────────────────────
+//
+
+model Post {
+  id         String     @id @default(cuid())
+  type       PostType
+  status     PostStatus @default(DRAFT)
+  visibility Visibility @default(PUBLIC)
+  locale     Locale     @default(am)
+
+  slug     String
+  authorId String
+
+  publishAt   DateTime?
+  publishedAt DateTime?
+  archivedAt  DateTime?
+
+  // One-to-one pointers to revisions
+  publishedRevisionId String? @unique
+  currentRevisionId   String? @unique
+
+  author       User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  revisions    PostRevision[]
+  categories   PostCategory[]
+  tags         PostTag[]
+  comments     Comment[]
+  reactions    Reaction[]
+  views        PostView[]
+  editRequests PostEditRequest[]
+  auditLogs    AuditLog[]
+
+  publishedRevision PostRevision? @relation("PublishedRevision", fields: [publishedRevisionId], references: [id])
+  currentRevision   PostRevision? @relation("CurrentRevision", fields: [currentRevisionId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([locale, slug])
+  @@index([status, publishAt])
+  @@index([authorId])
+}
+
+//
+// ───────────────────────── REVISIONS ─────────────────────────
+//
+
+model PostRevision {
+  id     String       @id @default(cuid())
+  postId String
+  number Int
+  kind   RevisionKind @default(DRAFT)
+
+  locale        Locale  @default(am)
+  title         String
+  subtitle      String?
+  excerpt       String?
+  coverImageUrl String?
+
+  contentHtml String?
+  contentText String?
+
+  youtubeUrl String?
+  youtubeId  String?
+  videoDurationMinutes Int?
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  attachments RevisionAttachment[]
+  reviews     RevisionReview[]
+
+  // Opposites for Post.publishedRevision/currentRevision
+  publishedInPost Post? @relation("PublishedRevision")
+  currentInPost   Post? @relation("CurrentRevision")
+
+  // Opposite for PostEditRequest.resultingRevision
+  editRequestResult PostEditRequest?
+
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, number])
+  @@index([postId, createdAt])
+  @@index([createdById, createdAt])
+}
+
+model RevisionReview {
+  id         String                 @id @default(cuid())
+  revisionId String
+  reviewerId String
+  decision   RevisionReviewDecision
+  notes      String?
+  createdAt  DateTime               @default(now())
+
+  revision PostRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  reviewer User         @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@index([revisionId, createdAt])
+  @@index([reviewerId, createdAt])
+}
+
+//
+// ───────────────────────── EDIT REQUESTS ─────────────────────────
+//
+
+model PostEditRequest {
+  id          String @id @default(cuid())
+  postId      String
+  requesterId String
+
+  status        EditRequestStatus @default(PENDING)
+  message       String
+  suggestedHtml String?
+
+  reviewerId          String?
+  reviewNote          String?
+  resultingRevisionId String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  requester User  @relation("EditRequestsRequested", fields: [requesterId], references: [id], onDelete: Cascade)
+  reviewer  User? @relation("EditRequestsReviewed", fields: [reviewerId], references: [id])
+
+  resultingRevision PostRevision? @relation(fields: [resultingRevisionId], references: [id])
+
+  @@index([postId, createdAt])
+  @@index([status, createdAt])
+}
+
+//
+// ───────────────────────── TAXONOMY ─────────────────────────
+//
+
+model Category {
+  id       String  @id @default(cuid())
+  name     String
+  slug     String  @unique
+  description String @default("")
+  isActive Boolean @default(true)
+  order    Int     @default(0)
+
+  posts PostCategory[]
+}
+
+model Tag {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+
+  posts PostTag[]
+}
+
+model PostCategory {
+  postId     String
+  categoryId String
+
+  post     Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([postId, categoryId])
+  @@index([categoryId])
+}
+
+model PostTag {
+  postId String
+  tagId  String
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+//
+// ───────────────────────── ATTACHMENTS ─────────────────────────
+//
+
+model Attachment {
+  id        String          @id @default(cuid())
+  label     String
+  type      AttachmentType  @default(PDF)
+  url       String
+  storage   StorageProvider @default(LOCAL)
+  createdAt DateTime        @default(now())
+
+  revisionAttachments RevisionAttachment[]
+}
+
+model RevisionAttachment {
+  revisionId   String
+  attachmentId String
+
+  revision   PostRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  attachment Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@id([revisionId, attachmentId])
+  @@index([attachmentId])
+}
+
+//
+// ───────────────────────── COMMUNITY ─────────────────────────
+//
+
+model Comment {
+  id       String        @id @default(cuid())
+  postId   String
+  authorId String?
+  parentId String?
+  body     String
+  status   CommentStatus @default(VISIBLE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post   Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User? @relation(fields: [authorId], references: [id])
+
+  parent  Comment?  @relation("Thread", fields: [parentId], references: [id])
+  replies Comment[] @relation("Thread")
+
+  reactions Reaction[]
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model Reaction {
+  id        String       @id @default(cuid())
+  type      ReactionType
+  userId    String?
+  postId    String?
+  commentId String?
+
+  createdAt DateTime @default(now())
+
+  user    User?    @relation(fields: [userId], references: [id])
+  post    Post?    @relation(fields: [postId], references: [id])
+  comment Comment? @relation(fields: [commentId], references: [id])
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@index([postId])
+  @@index([commentId])
+}
+
+model PostView {
+  id          String   @id @default(cuid())
+  postId      String
+  userId      String?
+  sessionHash String?
+  ipHash      String?
+  createdAt   DateTime @default(now())
+
+  post Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([postId, createdAt])
+  @@index([userId, createdAt])
+}
+
+//
+// ───────────────────────── DRAFT REQUESTS ─────────────────────────
+//
+
+model DraftRequest {
+  id          String             @id @default(cuid())
+  requesterId String
+  title       String
+  details     String
+  status      DraftRequestStatus @default(PENDING)
+
+  reviewerId String?
+  reviewNote String?
+
+  createdAt DateTime @default(now())
+
+  requester User  @relation("DraftRequestsRequested", fields: [requesterId], references: [id])
+  reviewer  User? @relation("DraftRequestsReviewed", fields: [reviewerId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([requesterId, createdAt])
+}
+
+//
+// ───────────────────────── MEMBERSHIP ─────────────────────────
+//
+
+model Membership {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  tier     String?
+  isActive Boolean @default(false)
+
+  startedAt DateTime?
+  endsAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+//
+// ───────────────────────── PERMISSIONS ─────────────────────────
+//
+
+model UserPermission {
+  userId     String
+  permission Permission
+  grantedAt  DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permission])
+}
+
+//
+// ───────────────────────── SETTINGS ─────────────────────────
+//
+
+model SiteSettings {
+  id               Int      @id @default(1)
+  siteTitle        String   @default("Awde Fagos")
+  siteDescription  String   @default("Discussion-centered editorial publishing platform")
+  editorCanPublish Boolean  @default(false)
+  commentsEnabled  Boolean  @default(true)
+  defaultLocale    Locale   @default(am)
+  defaultTheme     String?  @default("light")
+  updatedAt        DateTime @updatedAt
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String
+  message   String
+  handledAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+}
+
+//
+// ───────────────────────── AUDIT LOG ─────────────────────────
+//
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  action    AuditAction
+  actorId   String?
+  postId    String?
+  meta      Json?
+  createdAt DateTime    @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+  post  Post? @relation(fields: [postId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([postId, createdAt])
+}

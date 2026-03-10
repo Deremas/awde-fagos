@@ -1,0 +1,17 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" rx="40" fill="#F4EFE4"/>
+  <circle cx="910" cy="162" r="210" fill="#C75C3C" fill-opacity="0.16"/>
+  <circle cx="238" cy="594" r="290" fill="#6F7B5E" fill-opacity="0.18"/>
+  <circle cx="622" cy="396" r="250" stroke="#27231F" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="622" cy="396" r="166" stroke="#27231F" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="622" cy="396" r="84" stroke="#27231F" stroke-opacity="0.12" stroke-width="2"/>
+  <path d="M264 196C370 284 470 328 622 396C736 445 834 520 936 628" stroke="#27231F" stroke-opacity="0.32" stroke-width="3" stroke-linecap="round"/>
+  <path d="M218 516C340 508 456 470 622 396C792 320 876 248 1016 220" stroke="#6F7B5E" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="264" cy="196" r="14" fill="#27231F"/>
+  <circle cx="622" cy="396" r="18" fill="#C75C3C"/>
+  <circle cx="936" cy="628" r="14" fill="#27231F"/>
+  <circle cx="1016" cy="220" r="10" fill="#6F7B5E"/>
+  <circle cx="218" cy="516" r="10" fill="#6F7B5E"/>
+  <text x="96" y="110" fill="#27231F" font-family="Georgia, serif" font-size="44" letter-spacing="6">AWDE FAGOS</text>
+  <text x="96" y="160" fill="#6F7B5E" font-family="Georgia, serif" font-size="28" letter-spacing="4">editorial orbit / revision / discussion</text>
+</svg>
