@@ -14,6 +14,10 @@ export const env = {
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+  featureOverrides:
+    process.env.AWDE_FEATURE_OVERRIDES ??
+    process.env.FEATURE_OVERRIDES ??
+    process.env.NEXT_PUBLIC_FEATURE_OVERRIDES,
   defaultLocale: "am" as LocaleCode,
   defaultTheme: "light" as ThemePreference,
 };

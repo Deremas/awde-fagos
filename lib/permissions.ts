@@ -19,10 +19,14 @@ const rolePermissions: Record<Role, Permission[]> = {
   ],
 };
 
+export function getRolePermissions(role: Role) {
+  return rolePermissions[role];
+}
+
 export function hasPermission(role: Role, permission: Permission) {
-  return rolePermissions[role].includes(permission);
+  return getRolePermissions(role).includes(permission);
 }
 
 export function canAccessAdmin(role: Role) {
-  return role === "EDITOR" || role === "ADMIN";
+  return role === "AUTHOR" || role === "EDITOR" || role === "ADMIN";
 }

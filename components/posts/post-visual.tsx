@@ -105,7 +105,7 @@ export function PostVisual({
   return (
     <div
       className={cn(
-        "group relative isolate overflow-hidden rounded-[1.7rem] border border-[color:var(--line)] bg-[color:var(--panel-strong)]",
+        "group relative isolate overflow-hidden rounded-[14px] border border-[color:var(--line)] bg-[color:var(--panel-strong)]",
         aspectClassName,
         className,
       )}
@@ -127,8 +127,8 @@ export function PostVisual({
                 "linear-gradient(135deg, color-mix(in srgb, var(--panel-strong) 92%, white 2%), color-mix(in srgb, var(--panel) 88%, black 3%))",
             }}
           />
-          <div className="absolute inset-x-[18%] inset-y-[13%] rounded-[1.5rem] border border-[color:var(--line)] bg-[color:var(--paper-elevated)] shadow-[0_20px_50px_rgba(39,35,31,0.12)]" />
-          <div className="absolute inset-x-[12%] inset-y-[18%] rounded-[1.5rem] border border-[color:var(--line)] bg-[color:var(--panel)]" />
+          <div className="absolute inset-x-[18%] inset-y-[13%] rounded-[14px] border border-[color:var(--line)] bg-[color:var(--paper-elevated)]" />
+          <div className="absolute inset-x-[12%] inset-y-[18%] rounded-[14px] border border-[color:var(--line)] bg-[color:var(--panel)]" />
           <div className="absolute left-[18%] top-[24%] h-2 w-[22%] rounded-full bg-[color:var(--accent)]/70" />
           <div className="absolute left-[18%] top-[32%] h-[1px] w-[52%] bg-[color:var(--line)]" />
           <div className="absolute left-[18%] top-[38%] h-[1px] w-[46%] bg-[color:var(--line)]" />
@@ -154,18 +154,18 @@ export function PostVisual({
       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
 
       <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3">
-        <Badge className="border-transparent bg-[color:color-mix(in_srgb,var(--paper)_86%,transparent)] text-[color:var(--ink)] shadow-sm backdrop-blur-md">
+        <Badge className="border-transparent bg-[color:color-mix(in_srgb,var(--paper)_88%,transparent)] text-[color:var(--ink)] backdrop-blur-md">
           {getPostTypeLabel(post.type)}
         </Badge>
         {post.type === "VIDEO" ? (
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[color:var(--accent)] text-white shadow-lg">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[color:var(--accent)] text-white">
             <PlayCircle className="size-4" />
           </span>
         ) : null}
       </div>
 
       <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
-        <div className="max-w-[74%] rounded-[1.25rem] border border-white/10 px-4 py-3 text-[color:var(--ink)] [background:color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-md">
+        <div className="max-w-[74%] rounded-[14px] border border-white/10 px-4 py-3 text-[color:var(--ink)] [background:color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-md">
           <p className="text-[0.62rem] uppercase tracking-[0.22em] text-[color:var(--muted-ink)]">
             {eyebrow}
           </p>

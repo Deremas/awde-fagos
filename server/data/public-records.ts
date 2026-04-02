@@ -1,5 +1,6 @@
 import type { Prisma, SiteSettings, User } from "@prisma/client";
 
+import { coerceFeatureFlagOverrides, resolveFeatureFlags } from "@/lib/features";
 import { estimateReadingTime } from "@/lib/content";
 import type {
   AttachmentRecord,
@@ -143,6 +144,7 @@ export function mapDbSiteSettings(settings: SiteSettings): SiteSettingsRecord {
     commentsEnabled: settings.commentsEnabled,
     defaultLocale: settings.defaultLocale,
     defaultTheme: normalizeTheme(settings.defaultTheme),
+    featureFlags: resolveFeatureFlags(coerceFeatureFlagOverrides(settings.featureFlags)),
   };
 }
 

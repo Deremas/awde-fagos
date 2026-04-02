@@ -5,18 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium tracking-[0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[14px] text-sm font-medium tracking-[0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
         default:
-          "bg-[color:var(--accent)] px-4 py-2.5 text-white shadow-[0_14px_34px_rgba(191,100,61,0.22)] hover:bg-[color:var(--accent-strong)]",
+          "bg-[color:var(--accent)] px-4 py-2.5 text-white hover:bg-[color:var(--accent-strong)]",
         outline:
-          "border border-[color:var(--line)] bg-[color:var(--paper-elevated)] px-4 py-2.5 text-[color:var(--ink)] hover:border-[color:var(--accent)] hover:bg-[color:var(--panel)] hover:text-[color:var(--accent-strong)]",
+          "border border-[color:var(--line)] bg-[color:var(--panel)] px-4 py-2.5 text-[color:var(--ink)] hover:border-[color:var(--accent)] hover:text-[color:var(--accent-strong)]",
         secondary:
-          "bg-[color:var(--panel-strong)] px-4 py-2.5 text-[color:var(--ink)] hover:bg-[color:var(--paper-elevated)]",
+          "bg-[color:var(--panel-strong)] px-4 py-2.5 text-[color:var(--ink)] hover:bg-[color:var(--paper)]",
         ghost:
-          "px-3 py-2 text-[color:var(--muted-ink)] hover:bg-[color:var(--paper-elevated)] hover:text-[color:var(--ink)]",
+          "px-3 py-2 text-[color:var(--muted-ink)] hover:bg-[color:var(--panel-strong)] hover:text-[color:var(--ink)]",
       },
       size: {
         default: "h-11",

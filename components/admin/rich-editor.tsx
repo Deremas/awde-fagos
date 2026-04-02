@@ -52,9 +52,19 @@ function ToolbarButton({
   );
 }
 
-export function RichEditor({ initialContent }: { initialContent: string }) {
+export function RichEditor({
+  initialContent,
+  initialText = "",
+  htmlInputName = "contentHtml",
+  textInputName = "contentText",
+}: {
+  initialContent: string;
+  initialText?: string;
+  htmlInputName?: string;
+  textInputName?: string;
+}) {
   const [html, setHtml] = useState(initialContent);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
 
   const editor = useEditor({
     extensions: [
@@ -131,6 +141,8 @@ export function RichEditor({ initialContent }: { initialContent: string }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
       <Card className="space-y-4 p-5">
+        <input name={htmlInputName} type="hidden" value={html} />
+        <input name={textInputName} type="hidden" value={text} />
         <div className="flex flex-wrap gap-2">
           <ToolbarButton
             active={editor.isActive("heading", { level: 2 })}

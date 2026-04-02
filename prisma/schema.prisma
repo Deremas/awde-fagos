@@ -555,6 +555,7 @@ model SiteSettings {
   commentsEnabled  Boolean  @default(true)
   defaultLocale    Locale   @default(am)
   defaultTheme     String?  @default("light")
+  featureFlags     Json?
   updatedAt        DateTime @updatedAt
 }
 

@@ -9,9 +9,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "border-[color:var(--line)] bg-[color:var(--paper-elevated)] px-2.5 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.22em]",
+          "border-[color:var(--line)] bg-[color:var(--paper)] px-2.5 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.22em]",
         tag:
-          "border-[color:var(--line)] bg-[color:var(--paper-elevated)] px-2.5 py-1 text-[0.72rem] font-medium tracking-[0.01em]",
+          "border-[color:var(--line)] bg-[color:var(--paper)] px-2.5 py-1 text-[0.72rem] font-medium tracking-[0.01em]",
       },
     },
     defaultVariants: {

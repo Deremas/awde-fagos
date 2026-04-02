@@ -1,33 +1,66 @@
 import { Check } from "lucide-react";
 
+import { FeatureUnavailable } from "@/components/site/feature-unavailable";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { getPublicSiteSettings } from "@/server/data/repository";
 
-export default function MembershipPage() {
+const benefits = [
+  "Supporter badge",
+  "Member-only essays",
+  "Early access discussions",
+];
+
+export default async function MembershipPage() {
+  const siteSettings = await getPublicSiteSettings();
+
+  if (!siteSettings.featureFlags.membership) {
+    return (
+      <FeatureUnavailable
+        actionHref="/posts"
+        actionLabel="Browse public posts"
+        title="Membership is not active right now"
+        description="The membership surface is currently switched off. Public reading stays available while member-only access is paused."
+      />
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12 lg:px-10">
-      <div className="mb-8 max-w-3xl space-y-3">
-        <p className="text-xs uppercase tracking-[0.24em] text-[color:var(--muted-ink)]">
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <section className="mx-auto max-w-[760px] space-y-4">
+        <p className="text-[0.72rem] uppercase tracking-[0.24em] text-[color:var(--muted-ink)]">
           Membership
         </p>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl text-[color:var(--ink)]">
-          Architecture ready for member-only releases and supporter tiers
+        <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,4.5vw,4.2rem)] leading-[0.95] tracking-[-0.05em] text-[color:var(--ink)]">
+          Support the publication.
         </h1>
-      </div>
-      <Card className="p-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {[
-            "Members-only visibility model already exists in the post domain.",
-            "Membership status is kept separate from editorial role.",
-            "Future tiers can unlock supporter notes, archives, and categories.",
-            "The public site can stay elegant while access rules deepen later.",
-          ].map((item) => (
-            <div className="flex gap-3" key={item}>
-              <Check className="mt-1 size-4 text-[color:var(--accent-strong)]" />
-              <p className="text-sm leading-7 text-[color:var(--muted-ink)]">{item}</p>
-            </div>
-          ))}
-        </div>
-      </Card>
+        <p className="text-[1.02rem] leading-8 text-[color:var(--muted-ink)]">
+          Members help sustain writing and discussions while future supporter benefits are being prepared.
+        </p>
+      </section>
+
+      <section className="mx-auto mt-10 max-w-[760px]">
+        <Card className="p-6 sm:p-8">
+          <p className="text-[1rem] leading-8 text-[color:var(--muted-ink)]">
+            Membership is meant to support the editorial work directly, not turn the publication into a marketing funnel.
+          </p>
+
+          <div className="mt-8 grid gap-4">
+            {benefits.map((benefit) => (
+              <div className="flex items-start gap-3" key={benefit}>
+                <div className="mt-1 rounded-full bg-[color:var(--panel-strong)] p-2 text-[color:var(--accent)]">
+                  <Check className="size-4" />
+                </div>
+                <p className="text-[1rem] leading-8 text-[color:var(--ink)]">{benefit}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8">
+            <Button type="button">Become supporter</Button>
+          </div>
+        </Card>
+      </section>
     </div>
   );
 }

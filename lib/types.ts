@@ -2,6 +2,20 @@ export type LocaleCode = "am" | "en";
 export type ThemePreference = "light" | "dark";
 export type FaviconPreference = "mark" | "orbit" | "accent";
 export type Role = "USER" | "MEMBER" | "AUTHOR" | "EDITOR" | "ADMIN";
+export type FeatureKey =
+  | "search"
+  | "recentDispatches"
+  | "subjectDirectory"
+  | "videoPublishing"
+  | "documentPublishing"
+  | "membership"
+  | "reactions"
+  | "roleBadges"
+  | "communityHighlights"
+  | "contact"
+  | "analyticsDashboard"
+  | "localeSwitcher"
+  | "themeSwitcher";
 export type PostType = "ARTICLE" | "VIDEO" | "DOCUMENT";
 export type PostStatus =
   | "DRAFT"
@@ -19,6 +33,7 @@ export type DraftRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type EditRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type CommentStatus = "VISIBLE" | "HIDDEN" | "DELETED";
 export type ReactionType = "LIKE" | "LOVE" | "INSIGHTFUL" | "DISAGREE";
+export type FeatureFlags = Record<FeatureKey, boolean>;
 export type Permission =
   | "VIEW_REVIEW_QUEUE_ALL"
   | "VIEW_ALL_POSTS_IN_ADMIN"
@@ -120,6 +135,37 @@ export interface PostRecord {
   readingTime: number;
 }
 
+export interface SearchPreviewRecord {
+  id: string;
+  slug: string;
+  type: PostType;
+  title: string;
+  excerpt?: string;
+  authorName: string;
+  publishedLabel: string;
+  consumptionLabel: string;
+  categories: Array<Pick<CategoryRecord, "id" | "name" | "slug">>;
+}
+
+export interface SearchTagPreviewRecord {
+  id: string;
+  name: string;
+  slug: string;
+  count: number;
+}
+
+export interface SearchOverlayData {
+  popularPosts: SearchPreviewRecord[];
+  popularTags: SearchTagPreviewRecord[];
+}
+
+export interface PublicSearchResults {
+  query: string;
+  articles: SearchPreviewRecord[];
+  videos: SearchPreviewRecord[];
+  tags: SearchTagPreviewRecord[];
+}
+
 export interface CommentRecord {
   id: string;
   postId: string;
@@ -170,6 +216,7 @@ export interface SiteSettingsRecord {
   commentsEnabled: boolean;
   defaultLocale: LocaleCode;
   defaultTheme: ThemePreference;
+  featureFlags: FeatureFlags;
 }
 
 export interface AuditLogRecord {

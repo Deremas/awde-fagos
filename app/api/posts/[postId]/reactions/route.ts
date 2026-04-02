@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getPublicSiteSettings } from "@/server/data/repository";
 import { getEmptyReactionSummary } from "@/server/data/repository";
 import { buildReactionSummaryMap } from "@/server/data/public-records";
 
@@ -25,6 +26,12 @@ export async function POST(request: Request, context: RouteContext) {
 
     if (!session?.user?.id) {
       return Response.json({ error: "Authentication required." }, { status: 401 });
+    }
+
+    const siteSettings = await getPublicSiteSettings();
+
+    if (!siteSettings.featureFlags.reactions) {
+      return Response.json({ error: "Reactions are currently disabled." }, { status: 403 });
     }
 
     const { postId } = await context.params;

@@ -25,6 +25,7 @@ export function CommentThread({
   discussionPath,
   postId,
   postPath,
+  showRoleBadges,
 }: {
   comments: CommentRecord[];
   locale: LocaleCode;
@@ -33,6 +34,7 @@ export function CommentThread({
   discussionPath: string;
   postId: string;
   postPath: string;
+  showRoleBadges: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const [items, setItems] = useState(comments);
@@ -102,7 +104,7 @@ export function CommentThread({
       />
 
       {items.length ? (
-        <CommentList comments={items} locale={locale} />
+        <CommentList comments={items} locale={locale} showRoleBadges={showRoleBadges} />
       ) : (
         <Card className="p-6 text-sm text-[color:var(--muted-ink)]">
           No public comments yet.
@@ -245,9 +247,11 @@ function CommentComposer({
 function CommentList({
   comments,
   locale,
+  showRoleBadges,
 }: {
   comments: CommentRecord[];
   locale: LocaleCode;
+  showRoleBadges: boolean;
 }) {
   return (
     <div className="space-y-4">
@@ -262,7 +266,7 @@ function CommentList({
                   <p className="font-semibold text-[color:var(--ink)]">
                     {comment.author?.name ?? "Guest"}
                   </p>
-                  {comment.author?.showRoleBadge && comment.author.role !== "USER" ? (
+                  {showRoleBadges && comment.author?.showRoleBadge && comment.author.role !== "USER" ? (
                     <Badge>{comment.author.role}</Badge>
                   ) : null}
                 </div>
@@ -278,7 +282,7 @@ function CommentList({
             <p className="text-sm leading-7 text-[color:var(--ink)]">{comment.body}</p>
             {comment.replies.length ? (
               <div className="space-y-3 border-l border-[color:var(--line)] pl-4">
-                <CommentList comments={comment.replies} locale={locale} />
+                <CommentList comments={comment.replies} locale={locale} showRoleBadges={showRoleBadges} />
               </div>
             ) : null}
           </Card>

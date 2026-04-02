@@ -1,34 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f7f2e8;
-  --paper-elevated: #fbf7f0;
-  --panel: #efe5d6;
-  --panel-strong: #e5d6c0;
-  --ink: #231d18;
-  --muted-ink: #706558;
-  --accent: #bb6541;
-  --accent-strong: #984b30;
-  --line: rgba(35, 29, 24, 0.11);
+  --paper: #f6f2ea;
+  --paper-elevated: #ffffff;
+  --panel: #ffffff;
+  --panel-strong: #efe7db;
+  --ink: #1a1a1a;
+  --muted-ink: #6e6e6e;
+  --accent: #c66a3d;
+  --accent-strong: #a9552b;
+  --line: rgba(26, 26, 26, 0.12);
+  --font-reading: Georgia, "Times New Roman", var(--font-body), serif;
+  --font-interface: var(--font-body), "Segoe UI", sans-serif;
 }
 
 .dark {
-  --paper: #12100d;
-  --paper-elevated: #1a1612;
-  --panel: #1f1a15;
-  --panel-strong: #2a231c;
-  --ink: #f4ede1;
-  --muted-ink: #b7a893;
-  --accent: #d78258;
-  --accent-strong: #ef9a71;
-  --line: rgba(244, 237, 225, 0.11);
+  --paper: #151311;
+  --paper-elevated: #1f1c19;
+  --panel: #1f1c19;
+  --panel-strong: #2b2621;
+  --ink: #f4efe7;
+  --muted-ink: #b9b0a3;
+  --accent: #d17a4f;
+  --accent-strong: #e39a72;
+  --line: rgba(244, 239, 231, 0.12);
 }
 
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-body);
+  --font-sans: var(--font-interface);
+  --font-mono: "IBM Plex Mono", monospace;
 }
 
 * {
@@ -47,15 +49,21 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at top right, rgba(187, 101, 65, 0.13), transparent 32%),
-    radial-gradient(circle at bottom left, rgba(126, 140, 100, 0.12), transparent 28%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--paper) 97%, white 3%),
-      color-mix(in srgb, var(--paper) 90%, black 4%)
-    );
+    linear-gradient(180deg, color-mix(in srgb, var(--paper) 88%, white 12%), var(--paper) 180px),
+    var(--paper);
   color: var(--ink);
-  font-family: var(--font-body), serif;
+  font-family: var(--font-reading);
+}
+
+header,
+footer,
+nav,
+button,
+input,
+textarea,
+select,
+summary {
+  font-family: var(--font-interface);
 }
 
 a {
@@ -73,49 +81,59 @@ img {
 }
 
 ::selection {
-  background: rgba(187, 101, 65, 0.22);
+  background: color-mix(in srgb, var(--accent) 24%, white 76%);
 }
 
 .prose-awde {
-  display: grid;
-  gap: 1.1rem;
   color: var(--ink);
-  line-height: 1.78;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.prose-awde > * {
+  margin: 0;
+}
+
+.prose-awde > * + * {
+  margin-top: 1.4rem;
 }
 
 .prose-awde h1,
 .prose-awde h2,
 .prose-awde h3,
 .prose-awde h4 {
-  font-family: var(--font-display), serif;
+  margin-top: 2.4rem;
+  font-family: var(--font-display), Georgia, serif;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  color: var(--ink);
 }
 
 .prose-awde h2 {
-  font-size: clamp(1.55rem, 1.9vw, 2.2rem);
+  font-size: clamp(1.8rem, 2vw, 2.35rem);
 }
 
 .prose-awde h3 {
-  font-size: clamp(1.18rem, 1.5vw, 1.65rem);
+  font-size: clamp(1.35rem, 1.7vw, 1.75rem);
 }
 
 .prose-awde p,
 .prose-awde li,
 .prose-awde figcaption {
   color: var(--ink);
-  font-size: 0.98rem;
 }
 
 .prose-awde ul,
 .prose-awde ol {
-  display: grid;
-  gap: 0.5rem;
   padding-left: 1.4rem;
 }
 
+.prose-awde li + li {
+  margin-top: 0.55rem;
+}
+
 .prose-awde blockquote {
-  border-left: 4px solid var(--accent);
+  border-left: 3px solid var(--accent);
   padding-left: 1rem;
   color: var(--muted-ink);
   font-style: italic;
@@ -123,9 +141,10 @@ img {
 
 .prose-awde pre {
   overflow-x: auto;
-  border-radius: 1.25rem;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-strong) 92%, black 3%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #161616;
+  color: #f7f2ea;
   padding: 1rem 1.1rem;
   font-size: 0.92rem;
 }
@@ -142,11 +161,11 @@ img {
 .prose-awde img,
 .prose-awde iframe {
   width: 100%;
-  border-radius: 1.35rem;
+  border-radius: 14px;
   border: 1px solid var(--line);
 }
 
 .prose-awde figcaption {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--muted-ink);
 }

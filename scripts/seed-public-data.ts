@@ -17,7 +17,17 @@ const prisma = new PrismaClient({
 const fixtureModule = (await import(
   new URL("../data/editorial-fixtures.ts", import.meta.url).href
 )) as typeof import("../data/editorial-fixtures");
-const { comments, posts, settings, categories, tags } = fixtureModule;
+const {
+  comments,
+  posts,
+  settings,
+  categories,
+  tags,
+  draftRequests,
+  editRequests,
+  revisionReviews,
+  editorialSnapshot,
+} = fixtureModule;
 
 type FlattenedComment = {
   id: string;
@@ -131,6 +141,7 @@ async function main() {
       commentsEnabled: settings.commentsEnabled,
       defaultLocale: settings.defaultLocale,
       defaultTheme: settings.defaultTheme,
+      featureFlags: settings.featureFlags,
     },
     create: {
       id: 1,
@@ -140,6 +151,7 @@ async function main() {
       commentsEnabled: settings.commentsEnabled,
       defaultLocale: settings.defaultLocale,
       defaultTheme: settings.defaultTheme,
+      featureFlags: settings.featureFlags,
     },
   });
 
@@ -310,7 +322,113 @@ async function main() {
     1000,
   );
 
-  console.info("[seed] public content seeded successfully");
+  console.info("[seed] upserting workflow records");
+
+  for (const request of draftRequests) {
+    await prisma.draftRequest.upsert({
+      where: {
+        id: request.id,
+      },
+      update: {
+        requesterId: requireUserId(userIdByFixtureId, request.requester.id),
+        title: request.title,
+        details: request.details,
+        status: request.status,
+        reviewerId: request.reviewer ? requireUserId(userIdByFixtureId, request.reviewer.id) : null,
+        reviewNote: request.reviewNote ?? null,
+        createdAt: request.createdAt,
+      },
+      create: {
+        id: request.id,
+        requesterId: requireUserId(userIdByFixtureId, request.requester.id),
+        title: request.title,
+        details: request.details,
+        status: request.status,
+        reviewerId: request.reviewer ? requireUserId(userIdByFixtureId, request.reviewer.id) : null,
+        reviewNote: request.reviewNote ?? null,
+        createdAt: request.createdAt,
+      },
+    });
+  }
+
+  for (const request of editRequests) {
+    await prisma.postEditRequest.upsert({
+      where: {
+        id: request.id,
+      },
+      update: {
+        postId: request.post.id,
+        requesterId: requireUserId(userIdByFixtureId, request.requester.id),
+        status: request.status,
+        message: request.message,
+        suggestedHtml: request.suggestedHtml ?? null,
+        reviewerId: request.reviewer ? requireUserId(userIdByFixtureId, request.reviewer.id) : null,
+        reviewNote: request.reviewNote ?? null,
+        createdAt: request.createdAt,
+        updatedAt: request.createdAt,
+      },
+      create: {
+        id: request.id,
+        postId: request.post.id,
+        requesterId: requireUserId(userIdByFixtureId, request.requester.id),
+        status: request.status,
+        message: request.message,
+        suggestedHtml: request.suggestedHtml ?? null,
+        reviewerId: request.reviewer ? requireUserId(userIdByFixtureId, request.reviewer.id) : null,
+        reviewNote: request.reviewNote ?? null,
+        createdAt: request.createdAt,
+        updatedAt: request.createdAt,
+      },
+    });
+  }
+
+  for (const review of revisionReviews) {
+    await prisma.revisionReview.upsert({
+      where: {
+        id: review.id,
+      },
+      update: {
+        revisionId: review.revisionId,
+        reviewerId: requireUserId(userIdByFixtureId, review.reviewer.id),
+        decision: review.decision,
+        notes: review.notes ?? null,
+        createdAt: review.createdAt,
+      },
+      create: {
+        id: review.id,
+        revisionId: review.revisionId,
+        reviewerId: requireUserId(userIdByFixtureId, review.reviewer.id),
+        decision: review.decision,
+        notes: review.notes ?? null,
+        createdAt: review.createdAt,
+      },
+    });
+  }
+
+  for (const entry of editorialSnapshot.auditLog) {
+    await prisma.auditLog.upsert({
+      where: {
+        id: entry.id,
+      },
+      update: {
+        action: entry.action,
+        actorId: entry.actor ? requireUserId(userIdByFixtureId, entry.actor.id) : null,
+        postId: entry.post?.id ?? null,
+        meta: entry.meta ?? undefined,
+        createdAt: entry.createdAt,
+      },
+      create: {
+        id: entry.id,
+        action: entry.action,
+        actorId: entry.actor ? requireUserId(userIdByFixtureId, entry.actor.id) : null,
+        postId: entry.post?.id ?? null,
+        meta: entry.meta ?? undefined,
+        createdAt: entry.createdAt,
+      },
+    });
+  }
+
+  console.info("[seed] public and admin workflow data seeded successfully");
 }
 
 async function upsertRevision(
@@ -412,6 +530,32 @@ function collectUsers() {
   for (const comment of flattenComments(comments)) {
     if (comment.author) {
       users.set(comment.author.id, comment.author);
+    }
+  }
+
+  for (const request of draftRequests) {
+    users.set(request.requester.id, request.requester);
+
+    if (request.reviewer) {
+      users.set(request.reviewer.id, request.reviewer);
+    }
+  }
+
+  for (const request of editRequests) {
+    users.set(request.requester.id, request.requester);
+
+    if (request.reviewer) {
+      users.set(request.reviewer.id, request.reviewer);
+    }
+  }
+
+  for (const review of revisionReviews) {
+    users.set(review.reviewer.id, review.reviewer);
+  }
+
+  for (const entry of editorialSnapshot.auditLog) {
+    if (entry.actor) {
+      users.set(entry.actor.id, entry.actor);
     }
   }
 

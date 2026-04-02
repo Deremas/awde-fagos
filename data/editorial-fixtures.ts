@@ -1,4 +1,5 @@
-import { estimateReadingTime } from "@/lib/content";
+import { estimateReadingTime } from "../lib/content.ts";
+import { defaultFeatureFlags } from "../lib/features.ts";
 import type {
   AdminSnapshot,
   CategoryRecord,
@@ -11,7 +12,7 @@ import type {
   SiteSettingsRecord,
   TagRecord,
   UserRecord,
-} from "@/lib/types";
+} from "../lib/types.ts";
 
 function reactions(
   like: number,
@@ -459,6 +460,7 @@ export const settings: SiteSettingsRecord = {
   commentsEnabled: true,
   defaultLocale: "am",
   defaultTheme: "light",
+  featureFlags: { ...defaultFeatureFlags },
 };
 
 export const editorialSnapshot: AdminSnapshot = {

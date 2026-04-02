@@ -226,4 +226,3 @@ If you are continuing development, the highest-value follow-on work is likely:
 - Replace console-logged auth verification with a real mail provider
 - Add test coverage around repository fallbacks, auth flows, and route handlers
 - Expand locale handling beyond the current Amharic/English pair if needed
-
